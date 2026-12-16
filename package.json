@@ -1,0 +1,25 @@
+{
+  "name": "arm-rrss-gateway",
+  "version": "1.0.0",
+  "description": "Reference implementation of the ARM + RRSS deterministic agent-tool gateway middleware.",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --test --import tsx test/*.test.ts",
+    "test:eval": "python3 eval/test_eval_harness.py",
+    "test:all": "npm test && npm run test:eval",
+    "demo": "tsx src/demo.ts",
+    "dev": "tsx scripts/dev-server.ts",
+    "bench": "python3 eval/live_benchmark.py --url http://localhost:3000 --suite eval/suite_sample.json --trials 10"
+  },
+  "dependencies": {
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  }
+}

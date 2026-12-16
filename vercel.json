@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/invoke.ts":        { "runtime": "nodejs22.x", "maxDuration": 30, "memory": 1024 },
+    "api/admin/kill.ts":    { "runtime": "nodejs22.x", "maxDuration": 10, "memory": 512  },
+    "api/admin/deny.ts":    { "runtime": "nodejs22.x", "maxDuration": 10, "memory": 512  },
+    "api/audit/verify.ts":  { "runtime": "nodejs22.x", "maxDuration": 30, "memory": 1024 }
+  }
+}
