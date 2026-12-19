@@ -1,5 +1,5 @@
 import { setTimeout as delay } from "node:timers/promises";
-import { HashChainedAuditLogger } from "./audit.ts";
+import { HashChainedAuditLogger } from "./audit";
 import {
   canonicalJson,
   stageAuth,
@@ -9,7 +9,7 @@ import {
   stageRateLimit,
   stageSchema,
   type GateDependencies,
-} from "./gates/index.ts";
+} from "./gates/index";
 import type {
   AuthToken,
   GatewayContext,
@@ -17,8 +17,8 @@ import type {
   ToolCall,
   ToolDefinition,
   AuditEntry,
-} from "./types.ts";
-import { verifyApproval } from "./approval.ts";
+} from "./types";
+import { verifyApproval } from "./approval";
 
 export type GatewayOptions = GateDependencies & {
   audit: HashChainedAuditLogger;

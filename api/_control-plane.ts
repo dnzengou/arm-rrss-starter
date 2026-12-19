@@ -1,9 +1,9 @@
 import { z } from "zod";
-import { Gateway } from "../src/gateway.ts";
-import { HashChainedAuditLogger } from "../src/audit.ts";
-import { InMemoryStores } from "../src/stores/memory.ts";
-import { pinEgress } from "../src/egress.ts";
-import type { ToolDefinition } from "../src/types.ts";
+import { Gateway } from "../src/gateway";
+import { HashChainedAuditLogger } from "../src/audit";
+import { InMemoryStores } from "../src/stores/memory";
+import { pinEgress } from "../src/egress";
+import type { ToolDefinition } from "../src/types";
 
 /** Env-var resolver with one canonical ARM_* name and a legacy fallback. */
 function env(canonical: string, legacy?: string, fallback?: string): string | undefined {

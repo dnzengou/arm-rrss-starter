@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { adminAuthorized, stores } from "../_control-plane.ts";
+import { adminAuthorized, stores } from "../_control-plane";
 
 /**
  * POST /api/admin/kill — operate the 4-tier kill switch (blueprint §M1).

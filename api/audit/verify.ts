@@ -1,4 +1,4 @@
-import { audit } from "../_control-plane.ts";
+import { audit } from "../_control-plane";
 
 /**
  * GET /api/audit/verify — re-reads the hash-chained audit log from disk

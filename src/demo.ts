@@ -1,9 +1,9 @@
 import { z } from "zod";
-import { Gateway } from "./gateway.ts";
-import { HashChainedAuditLogger } from "./audit.ts";
-import { InMemoryStores } from "./stores/memory.ts";
-import { signApproval } from "./approval.ts";
-import type { AuthToken, ToolCall, ToolDefinition } from "./types.ts";
+import { Gateway } from "./gateway";
+import { HashChainedAuditLogger } from "./audit";
+import { InMemoryStores } from "./stores/memory";
+import { signApproval } from "./approval";
+import type { AuthToken, ToolCall, ToolDefinition } from "./types";
 
 const APPROVAL_KEY = "demo-approval-secret-rotate";
 

@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { gateway } from "./_control-plane.ts";
-import type { AuthToken } from "../src/types.ts";
+import { gateway } from "./_control-plane";
+import type { AuthToken } from "../src/types";
 
 /**
  * POST /api/invoke — the main gateway entry point.

@@ -1,9 +1,9 @@
 import { createServer, IncomingMessage, ServerResponse } from "node:http";
-import invoke from "../api/invoke.ts";
-import kill from "../api/admin/kill.ts";
-import deny from "../api/admin/deny.ts";
-import verify from "../api/audit/verify.ts";
-import { effectiveEnv } from "../api/_control-plane.ts";
+import invoke from "../api/invoke";
+import kill from "../api/admin/kill";
+import deny from "../api/admin/deny";
+import verify from "../api/audit/verify";
+import { effectiveEnv } from "../api/_control-plane";
 
 type Handler = (req: Request) => Promise<Response>;
 

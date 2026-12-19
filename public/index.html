@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ARM + RRSS Gateway</title>
+  <style>
+    :root { color-scheme: light dark; --fg:#0f172a; --muted:#64748b; --bg:#ffffff; --card:#f8fafc; --border:#e2e8f0; --accent:#0f766e; }
+    @media (prefers-color-scheme: dark) { :root { --fg:#e2e8f0; --muted:#94a3b8; --bg:#0b1220; --card:#111a2e; --border:#1f2a44; --accent:#5eead4; } }
+    html, body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    main { max-width: 760px; margin: 0 auto; padding: 48px 20px 80px; }
+    h1 { font-size: 28px; margin: 0 0 4px; letter-spacing: -0.01em; }
+    p.lede { color: var(--muted); margin: 0 0 32px; }
+    h2 { font-size: 16px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 32px 0 12px; }
+    ul.routes { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+    ul.routes li { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; }
+    .verb { display: inline-block; min-width: 46px; font-weight: 600; color: var(--accent); }
+    code { background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 2px 6px; font-size: 0.9em; }
+    a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>ARM + RRSS Gateway</h1>
+    <p class="lede">7-stage deterministic middleware between an LLM agent's tool-call output and any real system. Reference implementation of the AI Agent Reliability &amp; Failure Remediation Blueprint &amp; Playbook.</p>
+
+    <h2>Endpoints</h2>
+    <ul class="routes">
+      <li><span class="verb">POST</span> <a href="/api/invoke">/api/invoke</a> &mdash; data-plane tool-call executor (7 gates)</li>
+      <li><span class="verb">POST</span> /api/admin/kill &mdash; 4-tier kill switch (admin bearer)</li>
+      <li><span class="verb">POST</span> /api/admin/deny &mdash; persistent denial memory (admin bearer)</li>
+      <li><span class="verb">GET</span>&nbsp; <a href="/api/audit/verify">/api/audit/verify</a> &mdash; forensic hash-chain check</li>
+    </ul>
+
+    <h2>Gate codes</h2>
+    <p><code>4010</code> auth · <code>4030</code> denied / breaker · <code>4220</code> schema · <code>4290</code> rpm · <code>5020</code> egress / exec · <code>5030</code> drain / kill.</p>
+
+    <h2>Source</h2>
+    <p><a href="https://github.com/dnzengou/arm-rrss-starter">github.com/dnzengou/arm-rrss-starter</a></p>
+  </main>
+</body>
+</html>
