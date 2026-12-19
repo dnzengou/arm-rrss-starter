@@ -1,3 +1,4 @@
+import type { IncomingMessage } from "node:http";
 import { z } from "zod";
 import { Gateway } from "../src/gateway";
 import { HashChainedAuditLogger } from "../src/audit";
@@ -100,10 +101,10 @@ export const gateway = new Gateway(tools, {
  * should be a Vercel Deployment Protection / Vercel Passport-issued OIDC
  * token, or a short-lived HMAC from the Zone 0 control plane.
  */
-export function adminAuthorized(req: Request): boolean {
+export function adminAuthorized(req: IncomingMessage): boolean {
   const expected = env("ARM_ADMIN_TOKEN", "ADMIN_BEARER");
   if (!expected) return false; // Fail closed when unconfigured.
-  const header = req.headers.get("authorization") ?? "";
+  const header = (req.headers["authorization"] as string | undefined) ?? "";
   return header === `Bearer ${expected}`;
 }
 

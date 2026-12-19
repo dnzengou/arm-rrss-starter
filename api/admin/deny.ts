@@ -1,14 +1,6 @@
+import type { IncomingMessage, ServerResponse } from "node:http";
 import { z } from "zod";
 import { adminAuthorized, stores } from "../_control-plane";
-
-/**
- * POST /api/admin/deny — persist a user denial for a (tenant, session, tool)
- * tuple (blueprint §R2). The gateway rejects every subsequent call for that
- * tuple with code 4030 PERMISSION_PERMANENTLY_DENIED until the entry
- * expires (24h by default; this in-memory implementation currently keeps it
- * for the lifetime of the process — swap for the Redis store to get the
- * 24h TTL from the blueprint).
- */
 
 const body = z.object({
   tenant_id: z.string().min(1),
@@ -16,23 +8,38 @@ const body = z.object({
   tool_name: z.string().min(1),
 });
 
-export default async function handler(req: Request): Promise<Response> {
-  if (req.method !== "POST") return text("method_not_allowed", 405);
-  if (!adminAuthorized(req)) return text("admin_bearer_required", 401);
-
-  const parsed = body.safeParse(await req.json().catch(() => null));
-  if (!parsed.success) {
-    return new Response(JSON.stringify({ error: "bad_request", issues: parsed.error.issues }), {
-      status: 400,
-      headers: { "content-type": "application/json" },
+export default async function handler(req: IncomingMessage, res: ServerResponse) {
+  try {
+    if (req.method !== "POST") return send(res, 405, "method_not_allowed");
+    if (!adminAuthorized(req)) return send(res, 401, "admin_bearer_required");
+    const raw = await readJson(req);
+    const parsed = body.safeParse(raw);
+    if (!parsed.success) return sendJson(res, 400, { error: "bad_request", issues: parsed.error.issues });
+    await stores.recordDenial(parsed.data.tenant_id, parsed.data.session_id, parsed.data.tool_name);
+    res.statusCode = 204;
+    res.end();
+  } catch (err) {
+    sendJson(res, 500, {
+      error: "handler_exception",
+      message: err instanceof Error ? err.message : String(err),
     });
   }
-  await stores.recordDenial(parsed.data.tenant_id, parsed.data.session_id, parsed.data.tool_name);
-  return new Response(null, { status: 204 });
 }
 
-function text(msg: string, status: number): Response {
-  return new Response(msg, { status, headers: { "content-type": "text/plain" } });
+function send(res: ServerResponse, status: number, msg: string): void {
+  res.statusCode = status;
+  res.setHeader("content-type", "text/plain");
+  res.end(msg);
 }
-
-export const config = { runtime: "nodejs" };
+function sendJson(res: ServerResponse, status: number, payload: unknown): void {
+  res.statusCode = status;
+  res.setHeader("content-type", "application/json");
+  res.end(JSON.stringify(payload));
+}
+async function readJson(req: IncomingMessage): Promise<unknown> {
+  const chunks: Buffer[] = [];
+  for await (const chunk of req) chunks.push(chunk as Buffer);
+  const raw = Buffer.concat(chunks).toString("utf8");
+  if (!raw) return null;
+  try { return JSON.parse(raw); } catch { return null; }
+}

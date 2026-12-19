@@ -5,7 +5,7 @@ import deny from "../api/admin/deny";
 import verify from "../api/audit/verify";
 import { effectiveEnv } from "../api/_control-plane";
 
-type Handler = (req: Request) => Promise<Response>;
+type Handler = (req: IncomingMessage, res: ServerResponse) => unknown;
 
 const routes: Array<[string, string, Handler]> = [
   ["POST", "/api/invoke", invoke],
@@ -13,30 +13,6 @@ const routes: Array<[string, string, Handler]> = [
   ["POST", "/api/admin/deny", deny],
   ["GET", "/api/audit/verify", verify],
 ];
-
-async function toWebRequest(req: IncomingMessage, host: string): Promise<Request> {
-  const url = new URL(req.url ?? "/", `http://${host}`);
-  const method = req.method ?? "GET";
-  const headers = new Headers();
-  for (const [k, v] of Object.entries(req.headers)) {
-    if (Array.isArray(v)) headers.set(k, v.join(", "));
-    else if (typeof v === "string") headers.set(k, v);
-  }
-  const body: Buffer[] = [];
-  for await (const chunk of req) body.push(chunk as Buffer);
-  const init: RequestInit = { method, headers };
-  if (method !== "GET" && method !== "HEAD" && body.length > 0) {
-    init.body = Buffer.concat(body);
-  }
-  return new Request(url.toString(), init);
-}
-
-async function sendWebResponse(res: ServerResponse, webRes: Response): Promise<void> {
-  res.statusCode = webRes.status;
-  webRes.headers.forEach((v, k) => res.setHeader(k, v));
-  const buf = Buffer.from(await webRes.arrayBuffer());
-  res.end(buf);
-}
 
 const server = createServer(async (req, res) => {
   const method = req.method ?? "GET";
@@ -49,13 +25,13 @@ const server = createServer(async (req, res) => {
     return;
   }
   try {
-    const webReq = await toWebRequest(req, req.headers.host ?? "localhost");
-    const webRes = await route[2](webReq);
-    await sendWebResponse(res, webRes);
+    await route[2](req, res);
   } catch (err) {
-    res.statusCode = 500;
-    res.setHeader("content-type", "application/json");
-    res.end(JSON.stringify({ error: err instanceof Error ? err.message : String(err) }));
+    if (!res.headersSent) {
+      res.statusCode = 500;
+      res.setHeader("content-type", "application/json");
+      res.end(JSON.stringify({ error: err instanceof Error ? err.message : String(err) }));
+    }
   }
 });
 

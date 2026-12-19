@@ -1,16 +1,6 @@
+import type { IncomingMessage, ServerResponse } from "node:http";
 import { z } from "zod";
 import { adminAuthorized, stores } from "../_control-plane";
-
-/**
- * POST /api/admin/kill — operate the 4-tier kill switch (blueprint §M1).
- *
- * Body: { "level": "global"|"tenant"|"tool"|"session", "target": string, "active": boolean }
- *   - level "global" ignores target.
- *   - level "tenant" / "tool" / "session" takes the tenant_id, tool name, or session id.
- *
- * Requires an admin bearer (env ADMIN_BEARER). This endpoint is the Zone 0
- * control-plane counterpart to the gateway's data-plane POST /api/invoke.
- */
 
 const body = z.object({
   level: z.enum(["global", "tenant", "tool", "session"]),
@@ -18,25 +8,40 @@ const body = z.object({
   active: z.boolean(),
 });
 
-export default async function handler(req: Request): Promise<Response> {
-  if (req.method !== "POST") return text("method_not_allowed", 405);
-  if (!adminAuthorized(req)) return text("admin_bearer_required", 401);
-
-  const parsed = body.safeParse(await req.json().catch(() => null));
-  if (!parsed.success) {
-    return new Response(JSON.stringify({ error: "bad_request", issues: parsed.error.issues }), {
-      status: 400,
-      headers: { "content-type": "application/json" },
+export default async function handler(req: IncomingMessage, res: ServerResponse) {
+  try {
+    if (req.method !== "POST") return send(res, 405, "method_not_allowed");
+    if (!adminAuthorized(req)) return send(res, 401, "admin_bearer_required");
+    const raw = await readJson(req);
+    const parsed = body.safeParse(raw);
+    if (!parsed.success) return sendJson(res, 400, { error: "bad_request", issues: parsed.error.issues });
+    const { level, target, active } = parsed.data;
+    if (active) await stores.activate(level, target);
+    else await stores.deactivate(level, target);
+    res.statusCode = 204;
+    res.end();
+  } catch (err) {
+    sendJson(res, 500, {
+      error: "handler_exception",
+      message: err instanceof Error ? err.message : String(err),
     });
   }
-  const { level, target, active } = parsed.data;
-  if (active) await stores.activate(level, target);
-  else await stores.deactivate(level, target);
-  return new Response(null, { status: 204 });
 }
 
-function text(msg: string, status: number): Response {
-  return new Response(msg, { status, headers: { "content-type": "text/plain" } });
+function send(res: ServerResponse, status: number, msg: string): void {
+  res.statusCode = status;
+  res.setHeader("content-type", "text/plain");
+  res.end(msg);
 }
-
-export const config = { runtime: "nodejs" };
+function sendJson(res: ServerResponse, status: number, payload: unknown): void {
+  res.statusCode = status;
+  res.setHeader("content-type", "application/json");
+  res.end(JSON.stringify(payload));
+}
+async function readJson(req: IncomingMessage): Promise<unknown> {
+  const chunks: Buffer[] = [];
+  for await (const chunk of req) chunks.push(chunk as Buffer);
+  const raw = Buffer.concat(chunks).toString("utf8");
+  if (!raw) return null;
+  try { return JSON.parse(raw); } catch { return null; }
+}

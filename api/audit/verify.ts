@@ -1,35 +1,23 @@
+import type { IncomingMessage, ServerResponse } from "node:http";
 import { audit } from "../_control-plane";
 
-/**
- * GET /api/audit/verify — re-reads the hash-chained audit log from disk
- * and recomputes every link. Returns {valid, verifiedEntries} on success,
- * or {valid: false, verifiedEntries, error} on the first tamper or break.
- *
- * Requires AUDIT_LOG_PATH to be set (in-memory logger cannot be verified).
- */
-
-export default async function handler(req: Request): Promise<Response> {
+export default async function handler(req: IncomingMessage, res: ServerResponse) {
   if (req.method !== "GET") {
-    return new Response(JSON.stringify({ error: "method_not_allowed" }), {
-      status: 405,
-      headers: { "content-type": "application/json" },
-    });
+    return sendJson(res, 405, { error: "method_not_allowed" });
   }
   try {
     const result = await audit.verifyChain();
-    return new Response(JSON.stringify(result), {
-      status: 200,
-      headers: { "content-type": "application/json" },
-    });
+    sendJson(res, 200, result);
   } catch (err) {
-    return new Response(
-      JSON.stringify({
-        valid: false,
-        error: err instanceof Error ? err.message : String(err),
-      }),
-      { status: 409, headers: { "content-type": "application/json" } },
-    );
+    sendJson(res, 409, {
+      valid: false,
+      error: err instanceof Error ? err.message : String(err),
+    });
   }
 }
 
-export const config = { runtime: "nodejs" };
+function sendJson(res: ServerResponse, status: number, payload: unknown): void {
+  res.statusCode = status;
+  res.setHeader("content-type", "application/json");
+  res.end(JSON.stringify(payload));
+}

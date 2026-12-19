@@ -1,11 +1,7 @@
+import type { IncomingMessage, ServerResponse } from "node:http";
 import { z } from "zod";
 import { gateway } from "./_control-plane";
 import type { AuthToken } from "../src/types";
-
-/**
- * POST /api/invoke — the main gateway entry point.
- * Mirrors `POST /v1/tools/execute` from the Go starter's README.
- */
 
 const requestSchema = z.object({
   call: z.object({
@@ -26,50 +22,56 @@ const requestSchema = z.object({
   }),
 });
 
-export default async function handler(req: Request): Promise<Response> {
-  if (req.method !== "POST") {
-    return json({ error: "method_not_allowed" }, 405);
+export default async function handler(req: IncomingMessage, res: ServerResponse) {
+  try {
+    if (req.method !== "POST") return send(res, 405, { error: "method_not_allowed" });
+    const body = await readJson(req);
+    const parsed = requestSchema.safeParse(body);
+    if (!parsed.success) return send(res, 400, { error: "bad_request", issues: parsed.error.issues });
+    const { call, token } = parsed.data;
+    const result = await gateway.invoke(call, token as AuthToken);
+    const httpStatus =
+      result.status === "EXECUTED" || result.status === "CACHED_REPLAY"
+        ? 200
+        : result.status === "STAGED_DRAFT_ONLY"
+        ? 202
+        : httpForGatewayCode(result.gatewayCode);
+    return send(res, httpStatus, result);
+  } catch (err) {
+    return send(res, 500, {
+      error: "handler_exception",
+      message: err instanceof Error ? err.message : String(err),
+      stack: err instanceof Error ? err.stack?.split("\n").slice(0, 8) : undefined,
+    });
   }
-  const body = await req.json().catch(() => null);
-  const parsed = requestSchema.safeParse(body);
-  if (!parsed.success) {
-    return json({ error: "bad_request", issues: parsed.error.issues }, 400);
-  }
-  const { call, token } = parsed.data;
-  const result = await gateway.invoke(call, token as AuthToken);
-  const httpStatus =
-    result.status === "EXECUTED" || result.status === "CACHED_REPLAY"
-      ? 200
-      : result.status === "STAGED_DRAFT_ONLY"
-      ? 202
-      : httpForGatewayCode(result.gatewayCode);
-  return json(result, httpStatus);
 }
 
 function httpForGatewayCode(code: number): number {
   switch (code) {
-    case 4010:
-      return 401;
-    case 4030:
-      return 403;
-    case 4220:
-      return 422;
-    case 4290:
-      return 429;
-    case 5020:
-      return 502;
-    case 5030:
-      return 503;
-    default:
-      return 500;
+    case 4010: return 401;
+    case 4030: return 403;
+    case 4220: return 422;
+    case 4290: return 429;
+    case 5020: return 502;
+    case 5030: return 503;
+    default: return 500;
   }
 }
 
-function json(payload: unknown, status: number): Response {
-  return new Response(JSON.stringify(payload), {
-    status,
-    headers: { "content-type": "application/json" },
-  });
+function send(res: ServerResponse, status: number, payload: unknown): void {
+  res.statusCode = status;
+  res.setHeader("content-type", "application/json");
+  res.end(JSON.stringify(payload));
 }
 
-export const config = { runtime: "nodejs" };
+async function readJson(req: IncomingMessage): Promise<unknown> {
+  const chunks: Buffer[] = [];
+  for await (const chunk of req) chunks.push(chunk as Buffer);
+  const raw = Buffer.concat(chunks).toString("utf8");
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return null;
+  }
+}
