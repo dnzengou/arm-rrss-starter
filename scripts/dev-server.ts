@@ -1,9 +1,9 @@
 import { createServer, IncomingMessage, ServerResponse } from "node:http";
-import invoke from "../api/invoke";
-import kill from "../api/admin/kill";
-import deny from "../api/admin/deny";
-import verify from "../api/audit/verify";
-import { effectiveEnv } from "../api/_control-plane";
+import invoke from "../api/invoke.js";
+import kill from "../api/admin/kill.js";
+import deny from "../api/admin/deny.js";
+import verify from "../api/audit/verify.js";
+import { effectiveEnv } from "../api/_control-plane.js";
 
 type Handler = (req: IncomingMessage, res: ServerResponse) => unknown;
 

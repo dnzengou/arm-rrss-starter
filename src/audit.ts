@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { appendFile, mkdir, readFile } from "node:fs/promises";
 import { dirname } from "node:path";
-import type { AuditEntry, AuditOutcome } from "./types";
+import type { AuditEntry, AuditOutcome } from "./types.js";
 
 /**
  * Append-only SHA-256 hash-chained logger (Blueprint §4.2 Snippet C,

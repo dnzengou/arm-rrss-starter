@@ -1,7 +1,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { z } from "zod";
-import { gateway } from "./_control-plane";
-import type { AuthToken } from "../src/types";
+import { gateway } from "./_control-plane.js";
+import type { AuthToken } from "../src/types.js";
 
 const requestSchema = z.object({
   call: z.object({

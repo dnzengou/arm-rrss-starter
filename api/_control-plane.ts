@@ -1,10 +1,10 @@
 import type { IncomingMessage } from "node:http";
 import { z } from "zod";
-import { Gateway } from "../src/gateway";
-import { HashChainedAuditLogger } from "../src/audit";
-import { InMemoryStores } from "../src/stores/memory";
-import { pinEgress } from "../src/egress";
-import type { ToolDefinition } from "../src/types";
+import { Gateway } from "../src/gateway.js";
+import { HashChainedAuditLogger } from "../src/audit.js";
+import { InMemoryStores } from "../src/stores/memory.js";
+import { pinEgress } from "../src/egress.js";
+import type { ToolDefinition } from "../src/types.js";
 
 /** Env-var resolver with one canonical ARM_* name and a legacy fallback. */
 function env(canonical: string, legacy?: string, fallback?: string): string | undefined {

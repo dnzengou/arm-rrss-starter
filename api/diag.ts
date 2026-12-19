@@ -9,31 +9,31 @@ export default async function handler(_req: IncomingMessage, res: ServerResponse
     results.zod = errOf(err);
   }
   try {
-    const mod = await import("../src/gateway");
+    const mod = await import("../src/gateway.js");
     results.gateway = typeof mod.Gateway === "function" ? "ok" : "unexpected";
   } catch (err) {
     results.gateway = errOf(err);
   }
   try {
-    const mod = await import("../src/audit");
+    const mod = await import("../src/audit.js");
     results.audit = typeof mod.HashChainedAuditLogger === "function" ? "ok" : "unexpected";
   } catch (err) {
     results.audit = errOf(err);
   }
   try {
-    const mod = await import("../src/stores/memory");
+    const mod = await import("../src/stores/memory.js");
     results.stores = typeof mod.InMemoryStores === "function" ? "ok" : "unexpected";
   } catch (err) {
     results.stores = errOf(err);
   }
   try {
-    const mod = await import("../src/egress");
+    const mod = await import("../src/egress.js");
     results.egress = typeof mod.pinEgress === "function" ? "ok" : "unexpected";
   } catch (err) {
     results.egress = errOf(err);
   }
   try {
-    const mod = await import("./_control-plane");
+    const mod = await import("./_control-plane.js");
     results.controlPlane = mod.gateway ? "ok" : "unexpected";
   } catch (err) {
     results.controlPlane = errOf(err);

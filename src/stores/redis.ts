@@ -20,8 +20,8 @@ import type {
   IdempotencyStore,
   KillSwitchStore,
   RateLimitStore,
-} from "./memory";
-import type { KillLevel } from "../types";
+} from "./memory.js";
+import type { KillLevel } from "../types.js";
 
 // import type { Redis } from "ioredis";  // ← uncomment on install
 type Redis = {

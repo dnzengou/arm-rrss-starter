@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { z } from "zod";
-import { adminAuthorized, stores } from "../_control-plane";
+import { adminAuthorized, stores } from "../_control-plane.js";
 
 const body = z.object({
   level: z.enum(["global", "tenant", "tool", "session"]),

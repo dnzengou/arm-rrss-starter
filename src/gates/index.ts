@@ -7,14 +7,14 @@ import type {
   ToolCall,
   ToolDefinition,
   AuthToken,
-} from "../types";
+} from "../types.js";
 import type {
   CircuitBreakerStore,
   DenialStore,
   IdempotencyStore,
   KillSwitchStore,
   RateLimitStore,
-} from "../stores/memory";
+} from "../stores/memory.js";
 
 export type GateDependencies = {
   denials: DenialStore;

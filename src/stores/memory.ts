@@ -1,4 +1,4 @@
-import type { KillLevel } from "../types";
+import type { KillLevel } from "../types.js";
 
 export interface DenialStore {
   isDenied(tenantId: string, agentSessionId: string, toolName: string): Promise<boolean>;

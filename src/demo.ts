@@ -1,9 +1,9 @@
 import { z } from "zod";
-import { Gateway } from "./gateway";
-import { HashChainedAuditLogger } from "./audit";
-import { InMemoryStores } from "./stores/memory";
-import { signApproval } from "./approval";
-import type { AuthToken, ToolCall, ToolDefinition } from "./types";
+import { Gateway } from "./gateway.js";
+import { HashChainedAuditLogger } from "./audit.js";
+import { InMemoryStores } from "./stores/memory.js";
+import { signApproval } from "./approval.js";
+import type { AuthToken, ToolCall, ToolDefinition } from "./types.js";
 
 const APPROVAL_KEY = "demo-approval-secret-rotate";
 

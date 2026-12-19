@@ -4,13 +4,13 @@ import { mkdtempSync, writeFileSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { z } from "zod";
-import { Gateway } from "../src/gateway";
-import { HashChainedAuditLogger } from "../src/audit";
-import { InMemoryStores } from "../src/stores/memory";
-import { sanitizeExternalContent } from "../src/sanitize";
-import { assertAddressAllowed, EgressViolation } from "../src/egress";
-import { signApproval } from "../src/approval";
-import type { AuthToken, ToolCall, ToolDefinition } from "../src/types";
+import { Gateway } from "../src/gateway.js";
+import { HashChainedAuditLogger } from "../src/audit.js";
+import { InMemoryStores } from "../src/stores/memory.js";
+import { sanitizeExternalContent } from "../src/sanitize.js";
+import { assertAddressAllowed, EgressViolation } from "../src/egress.js";
+import { signApproval } from "../src/approval.js";
+import type { AuthToken, ToolCall, ToolDefinition } from "../src/types.js";
 
 const APPROVAL_KEY = "unit-test-approval-key";
 

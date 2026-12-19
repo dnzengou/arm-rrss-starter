@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { canonicalJson } from "./gates/index";
-import type { ToolCall } from "./types";
+import { canonicalJson } from "./gates/index.js";
+import type { ToolCall } from "./types.js";
 
 /**
  * HMAC-signed human-approval flag (per the starter README "Next Steps":
