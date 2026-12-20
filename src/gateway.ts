@@ -1,5 +1,5 @@
 import { setTimeout as delay } from "node:timers/promises";
-import { HashChainedAuditLogger } from "./audit.js";
+import type { AuditLogger } from "./audit.js";
 import {
   canonicalJson,
   stageAuth,
@@ -21,7 +21,7 @@ import type {
 import { verifyApproval } from "./approval.js";
 
 export type GatewayOptions = GateDependencies & {
-  audit: HashChainedAuditLogger;
+  audit: AuditLogger;
   /** Wall-clock budget for the tool's execute() call (default 5000ms). */
   executionTimeoutMs: number;
   /** When true, mutating tools are staged as DRAFT instead of executing. */

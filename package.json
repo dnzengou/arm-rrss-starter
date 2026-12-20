@@ -3,7 +3,9 @@
   "version": "1.0.0",
   "description": "Reference implementation of the ARM + RRSS deterministic agent-tool gateway middleware.",
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json",
@@ -15,6 +17,7 @@
     "bench": "python3 eval/live_benchmark.py --url http://localhost:3000 --suite eval/suite_sample.json --trials 10"
   },
   "dependencies": {
+    "@vercel/blob": "^3.0.0",
     "zod": "^3.23.8"
   },
   "devDependencies": {

@@ -1,7 +1,8 @@
 import type { IncomingMessage } from "node:http";
 import { z } from "zod";
 import { Gateway } from "../src/gateway.js";
-import { HashChainedAuditLogger } from "../src/audit.js";
+import { HashChainedAuditLogger, type AuditLogger } from "../src/audit.js";
+import { BlobAuditLogger } from "../src/audit_blob.js";
 import { InMemoryStores } from "../src/stores/memory.js";
 import { pinEgress } from "../src/egress.js";
 import type { ToolDefinition } from "../src/types.js";
@@ -20,12 +21,15 @@ function env(canonical: string, legacy?: string, fallback?: string): string | un
 
 export const stores = new InMemoryStores();
 
-// ARM_AUDIT_LOG_PATH points to a mounted volume the sandbox cannot write to.
-// Set it in `vercel env` to enable /api/audit/verify. Omit to run the logger
-// in-memory (tests only).
-export const audit = new HashChainedAuditLogger(
-  env("ARM_AUDIT_LOG_PATH", "AUDIT_LOG_PATH") ?? null,
-);
+// Audit-sink selection:
+//   BLOB_READ_WRITE_TOKEN set -> Vercel Blob (durable, cross-instance).
+//   ARM_AUDIT_LOG_PATH set    -> file-on-disk (single-node only; /tmp is ephemeral on Vercel).
+//   Neither                   -> in-memory (verifyChain disabled).
+const blobToken = process.env["BLOB_READ_WRITE_TOKEN"];
+const blobPrefix = env("ARM_AUDIT_BLOB_PREFIX", undefined, "arm-audit");
+export const audit: AuditLogger = blobToken
+  ? new BlobAuditLogger(blobPrefix!, blobToken)
+  : new HashChainedAuditLogger(env("ARM_AUDIT_LOG_PATH", "AUDIT_LOG_PATH") ?? null);
 
 export const tools = new Map<string, ToolDefinition>([
   [
@@ -114,5 +118,6 @@ export const effectiveEnv = {
   ARM_IDEMPOTENCY_SECRET: env("ARM_IDEMPOTENCY_SECRET", "IDEMPOTENCY_SIGNING_KEY", "dev-signing-key"),
   ARM_TENANT_RPM: Number(env("ARM_TENANT_RPM", undefined, "60")),
   ARM_AUDIT_LOG_PATH: env("ARM_AUDIT_LOG_PATH", "AUDIT_LOG_PATH") ?? null,
+  ARM_AUDIT_SINK: blobToken ? `vercel-blob:${blobPrefix}` : (env("ARM_AUDIT_LOG_PATH", "AUDIT_LOG_PATH") ? "file" : "in-memory"),
   ARM_ADMIN_TOKEN_SET: Boolean(env("ARM_ADMIN_TOKEN", "ADMIN_BEARER")),
 };

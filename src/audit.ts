@@ -3,6 +3,17 @@ import { appendFile, mkdir, readFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import type { AuditEntry, AuditOutcome } from "./types.js";
 
+export interface AuditLogger {
+  logEffect(
+    tenantId: string,
+    agentSessionId: string,
+    toolName: string,
+    payload: unknown,
+    status: AuditOutcome,
+  ): Promise<AuditEntry>;
+  verifyChain(): Promise<{ valid: true; verifiedEntries: number }>;
+}
+
 /**
  * Append-only SHA-256 hash-chained logger (Blueprint §4.2 Snippet C,
  * starter README §audit.go).
