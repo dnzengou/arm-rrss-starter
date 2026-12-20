@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { put, list } from "@vercel/blob";
+import { put, list, get } from "@vercel/blob";
 import type { AuditEntry, AuditOutcome } from "./types.js";
 
 /**
@@ -68,7 +68,7 @@ export class BlobAuditLogger {
       };
       const key = `${this.prefix}/${timestampUtc}-${String(this.index).padStart(10, "0")}-${currentHash.slice(0, 12)}.json`;
       await put(key, JSON.stringify(entry), {
-        access: "public",
+        access: "private",
         addRandomSuffix: false,
         contentType: "application/json",
         token: this.token,
@@ -89,7 +89,7 @@ export class BlobAuditLogger {
     do {
       const page = await list({ prefix: `${this.prefix}/`, cursor, token: this.token });
       for (const b of page.blobs) {
-        const raw = await fetch(b.url).then((r) => r.text());
+        const raw = await this.readBlob(b.url);
         all.push(JSON.parse(raw) as AuditEntry);
       }
       cursor = page.cursor;
@@ -118,7 +118,7 @@ export class BlobAuditLogger {
     do {
       const page = await list({ prefix: `${this.prefix}/`, cursor, token: this.token });
       for (const b of page.blobs) {
-        const raw = await fetch(b.url).then((r) => r.text());
+        const raw = await this.readBlob(b.url);
         const entry = JSON.parse(raw) as AuditEntry;
         if (!latest || entry.index > latest.index) latest = entry;
       }
@@ -129,6 +129,12 @@ export class BlobAuditLogger {
       this.lastHash = latest.currentHash;
     }
     this.seeded = true;
+  }
+
+  private async readBlob(url: string): Promise<string> {
+    const r = await get(url, { access: "private", token: this.token });
+    if (!r) throw new Error(`blob not found: ${url}`);
+    return await new Response(r.stream).text();
   }
 
   private acquire(): () => void {
